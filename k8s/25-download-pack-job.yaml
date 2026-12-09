@@ -1,0 +1,26 @@
+# Downloads the pack ONCE into the host directory. The pods only ever mount it read-only.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: download-pack
+  namespace: basalt
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: hf
+          image: python:3.12-slim
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              pip install -q "huggingface_hub[cli]"
+              hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir /models
+              ls -lh /models
+          volumeMounts:
+            - { name: models, mountPath: /models }
+      volumes:
+        - name: models
+          hostPath: { path: /var/lib/basalt/models, type: DirectoryOrCreate }

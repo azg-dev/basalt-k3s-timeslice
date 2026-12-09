@@ -1,0 +1,28 @@
+# One copy of the 34 GB pack on the host disk, mounted read-only into BOTH pods.
+# hostPath is deliberate: single node, and the file is read in place by the engine (no copy per pod).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: basalt-models
+spec:
+  capacity:
+    storage: 60Gi
+  accessModes: [ReadOnlyMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /var/lib/basalt/models
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: basalt-models
+  namespace: basalt
+spec:
+  accessModes: [ReadOnlyMany]
+  storageClassName: ""
+  volumeName: basalt-models
+  resources:
+    requests:
+      storage: 60Gi

@@ -1,0 +1,31 @@
+# NVIDIA device plugin with time-slicing: 1 physical GPU is advertised as 2 x nvidia.com/gpu.
+# Applied through k3s's built-in Helm controller (HelmChart CRD). Chart version is not pinned here:
+# pin it once you have a known-good install (helm search repo nvdp/nvidia-device-plugin --versions).
+#
+# Time-slicing gives NO memory isolation and NO fair share guarantee. See README caveats.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: nvidia-device-plugin
+  namespace: kube-system
+spec:
+  repo: https://nvidia.github.io/k8s-device-plugin
+  chart: nvidia-device-plugin
+  targetNamespace: kube-system
+  valuesContent: |-
+    runtimeClassName: nvidia
+    gfd:
+      enabled: false
+    config:
+      map:
+        default: |-
+          version: v1
+          flags:
+            migStrategy: none
+          sharing:
+            timeSlicing:
+              renameByDefault: false
+              failRequestsGreaterThanOne: true
+              resources:
+                - name: nvidia.com/gpu
+                  replicas: 2
